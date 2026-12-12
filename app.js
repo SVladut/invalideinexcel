@@ -211,6 +211,7 @@
   quantity.addEventListener("focus", () => quantity.select());
 
   editDialog.addEventListener("close", () => {
+    if (editDialog.open) return;
     editingCode = null;
     focusScanner();
     scheduleScan();
