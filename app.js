@@ -8,6 +8,7 @@
   const barcode = document.querySelector("#barcode");
   const keyboard = document.querySelector("#keyboard");
   const status = document.querySelector("#status");
+  const scanHelp = document.querySelector("#scan-help");
   const storageError = document.querySelector("#storage-error");
   const products = document.querySelector("#products");
   const empty = document.querySelector("#empty");
@@ -27,6 +28,7 @@
     status.textContent = message;
     status.classList.toggle("error", isError);
     status.hidden = !message;
+    scanHelp.hidden = Boolean(message);
   }
 
   function showStorageError() {

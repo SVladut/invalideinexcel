@@ -46,12 +46,13 @@ input::placeholder { color: #516e71; opacity: 1; }
 .secondary { color: #173238; background: #fff; border-color: var(--line); }
 .scan-help { margin-top: .5rem; color: var(--muted); font-size: .875rem; }
 .status, .error-banner { margin-top: .625rem; padding: .5rem .625rem; border-radius: .5rem; background: #e1f6ed; color: #174d3c; font-size: .875rem; overflow-wrap: anywhere; }
+.status { margin-top: .5rem; padding-block: .375rem; }
 .status.error, .error-banner { color: #7e2428; background: #fff0ef; }
 
 .inventory { margin-top: .75rem; }
 .inventory-top { padding: .75rem; }
 .totals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-top: .625rem; }
-.totals div { display: flex; flex-direction: column-reverse; gap: .125rem; padding: .5rem .625rem; border-radius: .5rem; background: #edf5f3; }
+.totals div { display: flex; flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; flex-wrap: wrap; gap: .125rem .375rem; padding: .375rem .625rem; border-radius: .5rem; background: #edf5f3; }
 .totals dt { color: #425f62; font-size: .875rem; }
 .totals dd { font-size: 1.375rem; font-weight: 750; line-height: 1.15; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .empty { display: grid; justify-items: center; gap: .375rem; padding: .75rem .75rem 1rem; color: var(--muted); font-size: .9375rem; }
