@@ -3,8 +3,10 @@
 
   const storageKey = "inventar-cos:v1";
   const maxQuantity = 9_999_999_999_999;
+  const scanDelay = 180;
   const numberFormat = new Intl.NumberFormat("ro-RO");
 
+  const scanForm = document.querySelector("#scan-form");
   const barcode = document.querySelector("#barcode");
   const keyboard = document.querySelector("#keyboard");
   const status = document.querySelector("#status");
@@ -23,6 +25,7 @@
   let unsaved = false;
   let editingCode = null;
   let manual = false;
+  let scanTimer;
 
   function report(message, isError = false) {
     status.textContent = message;
@@ -112,24 +115,13 @@
     barcode.focus({ preventScroll: true });
   }
 
-  keyboard.addEventListener("click", () => {
-    manual = !manual;
-    keyboard.setAttribute("aria-pressed", String(manual));
-    barcode.inputMode = manual ? "text" : "none";
-    focusScanner();
-  });
-
-  document.querySelector("#scan-form").addEventListener("submit", (event) => {
-    event.preventDefault();
+  function submitScan() {
+    window.clearTimeout(scanTimer);
     const code = barcode.value;
-    if (!code.trim()) {
-      focusScanner();
-      return;
-    }
-
     barcode.value = "";
     focusScanner();
-    updateInventory(() => {
+    if (!code.trim()) return;
+    return updateInventory(() => {
       const count = (inventory.get(code) ?? 0) + 1;
       if (count > maxQuantity) {
         report("Cantitatea maximă a fost atinsă pentru " + code + ".", true);
@@ -139,6 +131,62 @@
       report("Adăugat " + code + " · " + numberFormat.format(count) + " buc.");
       return true;
     });
+  }
+
+  function scheduleScan() {
+    window.clearTimeout(scanTimer);
+    if (!manual && !editDialog.open && barcode.value) {
+      // Some ScanWedge profiles send only the characters, without an Enter suffix.
+      scanTimer = window.setTimeout(submitScan, scanDelay);
+    }
+  }
+
+  keyboard.addEventListener("click", () => {
+    manual = !manual;
+    keyboard.setAttribute("aria-pressed", String(manual));
+    barcode.inputMode = manual ? "text" : "none";
+    scanHelp.textContent = manual ? "Introdu codul și apasă Adaugă." : "Apasă butonul fizic de scanare.";
+    report("");
+    focusScanner();
+    scheduleScan();
+  });
+
+  scanForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    submitScan();
+  });
+
+  barcode.addEventListener("input", (event) => {
+    if (!event.isComposing) scheduleScan();
+  });
+  barcode.addEventListener("compositionstart", () => window.clearTimeout(scanTimer));
+  barcode.addEventListener("compositionend", scheduleScan);
+  barcode.addEventListener("keydown", (event) => {
+    if (manual || event.isComposing || !barcode.value) return;
+    if (event.key === "Enter" || (event.key === "Tab" && !event.shiftKey)) {
+      event.preventDefault();
+      submitScan();
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (manual || editDialog.open || event.defaultPrevented || event.isComposing) return;
+    if (document.activeElement === barcode || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (event.key.length !== 1 || event.key === " ") return;
+
+    // Physical keyboard output can arrive even when the barcode field has lost focus.
+    event.preventDefault();
+    focusScanner();
+    barcode.value += event.key;
+    scheduleScan();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && !manual && !editDialog.open) focusScanner();
+  });
+
+  document.addEventListener("click", () => {
+    if (!manual && !editDialog.open && document.activeElement === document.body) focusScanner();
   });
 
   products.addEventListener("click", (event) => {
@@ -148,15 +196,24 @@
     editingCode = button.dataset.code;
     editCode.textContent = editingCode;
     quantity.value = String(inventory.get(editingCode));
+    window.clearTimeout(scanTimer);
     editDialog.showModal();
-    quantity.select();
   });
 
+  function changeQuantity(step) {
+    const current = Number(quantity.value) || 0;
+    quantity.value = String(Math.max(0, Math.min(maxQuantity, current + step)));
+  }
+
+  document.querySelector("#decrease-quantity").addEventListener("click", () => changeQuantity(-1));
+  document.querySelector("#increase-quantity").addEventListener("click", () => changeQuantity(1));
   document.querySelector("#cancel-edit").addEventListener("click", () => editDialog.close());
+  quantity.addEventListener("focus", () => quantity.select());
 
   editDialog.addEventListener("close", () => {
     editingCode = null;
     focusScanner();
+    scheduleScan();
   });
 
   document.querySelector("#edit-form").addEventListener("submit", (event) => {
@@ -189,7 +246,8 @@
     }
   });
 
-  exportButton.addEventListener("click", () => {
+  exportButton.addEventListener("click", async () => {
+    if (!manual && barcode.value) await submitScan();
     const date = new Date();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");

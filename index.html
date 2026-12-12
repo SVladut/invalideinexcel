@@ -29,7 +29,7 @@
         <input id="barcode" name="barcode" type="text" inputmode="none" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="scan-help" placeholder="Scanează codul">
         <button class="primary" type="submit">Adaugă</button>
       </form>
-      <p class="scan-help" id="scan-help">Scanează sau folosește tastatura.</p>
+      <p class="scan-help" id="scan-help">Apasă butonul fizic de scanare.</p>
       <p id="status" class="status" role="status" aria-atomic="true" hidden></p>
     </section>
 
@@ -62,7 +62,11 @@
       <h2 id="edit-heading">Editează cantitatea</h2>
       <p id="edit-code" class="edit-code"></p>
       <label for="quantity">Cantitate</label>
-      <input id="quantity" name="quantity" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="13" autocomplete="off" enterkeyhint="done" required>
+      <div class="quantity-stepper">
+        <button id="decrease-quantity" class="secondary step-button" type="button" aria-label="Scade o bucată" autofocus>−</button>
+        <input id="quantity" name="quantity" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="13" autocomplete="off" enterkeyhint="done" required>
+        <button id="increase-quantity" class="secondary step-button" type="button" aria-label="Adaugă o bucată">+</button>
+      </div>
       <p id="quantity-help" class="scan-help">Cantitatea 0 elimină codul din listă.</p>
       <div class="dialog-actions">
         <button id="cancel-edit" class="secondary" type="button">Anulează</button>
