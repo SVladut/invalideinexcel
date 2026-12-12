@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#132c32">
+  <meta name="description" content="Scanează coduri de bare, numără produsele și exportă inventarul în Excel.">
+  <title>Inventar coș</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./xlsx.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <span class="brand-mark" aria-hidden="true"><span class="barcode-mark"></span></span>
+      <h1>Inventar coș</h1>
+      <span class="local-label">Salvare locală</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="scan-panel" aria-labelledby="scan-heading">
+      <div class="scan-top">
+        <h2 id="scan-heading"><label for="barcode">Cod de bare</label></h2>
+        <button id="keyboard" class="keyboard-button" type="button" aria-pressed="false" aria-controls="barcode">Tastatură</button>
+      </div>
+      <form id="scan-form">
+        <input id="barcode" name="barcode" type="text" inputmode="none" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="scan-help" placeholder="Scanează codul">
+        <button class="primary" type="submit">Adaugă</button>
+      </form>
+      <p class="scan-help" id="scan-help">Scanează cu Urovo sau introdu codul manual.</p>
+      <p id="status" class="status" role="status" aria-atomic="true" hidden></p>
+    </section>
+
+    <p id="storage-error" class="error-banner" role="alert" hidden></p>
+
+    <section class="inventory" aria-labelledby="inventory-heading">
+      <div class="inventory-top">
+        <h2 id="inventory-heading">Produse scanate</h2>
+        <dl class="totals">
+          <div><dt>Coduri distincte</dt><dd id="code-count">0</dd></div>
+          <div><dt>Total bucăți</dt><dd id="unit-count">0</dd></div>
+        </dl>
+      </div>
+      <div id="empty" class="empty">
+        <span class="empty-mark" aria-hidden="true"><span class="barcode-mark"></span></span>
+        <p>Coșul este gol</p>
+      </div>
+      <ul id="products" class="products" aria-label="Coduri și cantități" hidden></ul>
+    </section>
+  </main>
+
+  <footer class="export-bar">
+    <div class="wrap">
+      <button id="export" class="primary export-button" type="button" disabled><span class="sheet-icon" aria-hidden="true"></span> Exportă Excel <span class="extension">.xlsx</span></button>
+    </div>
+  </footer>
+
+  <dialog id="edit-dialog" aria-labelledby="edit-heading" aria-describedby="quantity-help">
+    <form id="edit-form">
+      <h2 id="edit-heading">Editează cantitatea</h2>
+      <p id="edit-code" class="edit-code"></p>
+      <label for="quantity">Cantitate</label>
+      <input id="quantity" name="quantity" type="text" inputmode="numeric" pattern="[0-9]+" maxlength="13" autocomplete="off" enterkeyhint="done" required>
+      <p id="quantity-help" class="scan-help">Cantitatea 0 elimină codul din listă.</p>
+      <div class="dialog-actions">
+        <button id="cancel-edit" class="secondary" type="button">Anulează</button>
+        <button class="primary" type="submit">Salvează</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
